@@ -1,3 +1,37 @@
+// Debug logging is OFF by default.
+// To turn it on, run  localStorage.setItem("debug", "1")  in the browser console and reload.
+const debugLog = (() => {
+    try { return localStorage.getItem("debug") === "1"; } catch (e) { return false; }
+})() ? console.log.bind(console) : () => {};
+
+// ==========================================
+// SAFE STORAGE HELPERS (security hardening)
+// ==========================================
+
+// Reads a JSON list from localStorage. Corrupt/invalid data returns []
+// instead of crashing the whole app on startup.
+function safeParseList(key) {
+    try {
+        const parsed = JSON.parse(localStorage.getItem(key));
+        return Array.isArray(parsed) ? parsed : [];
+    } catch (error) {
+        console.warn("Ignoring corrupt data for", key);
+        return [];
+    }
+}
+
+// Only these keys may be restored from an imported backup file.
+const IMPORT_ALLOWED_KEYS = new Set([
+    "commandCenterTasks",
+    "commandCenterNotes",
+    "commandCenterGoals",
+    "commandCenterTransactions",
+    "commandCenterPlannerEvents",
+    "commandCenterAIActionHistory",
+    "commandCenterNotifications",
+    "commandCenterTheme"
+]);
+
 // ==========================================
 // AI COMMAND CENTER
 // JavaScript Foundation
@@ -180,11 +214,11 @@ function performGlobalSearch(query) {
             <span class="search-result-content">
 
                 <span class="search-result-title">
-                    ${result.title}
+                    ${escapeActivityText(result.title)}
                 </span>
 
                 <span class="search-result-preview">
-                    ${result.preview}
+                    ${escapeActivityText(result.preview)}
                 </span>
 
             </span>
@@ -1140,7 +1174,7 @@ function clearAIContext() {
 
 function handleAICommand(command) {
 
-    console.log(
+    debugLog(
                 "HANDLE AI COMMAND:",
                 command
             );
@@ -1282,7 +1316,7 @@ function handleAICommand(command) {
     // PENDING CONFIRMATION
     // ==========================================
 
-    console.log(
+    debugLog(
                     "PENDING ACTION CHECK:",
                     typeof pendingAIAction,
                     pendingAIAction
@@ -1437,16 +1471,16 @@ function handleAICommand(command) {
         return;
     }
 
-    console.log(
+    debugLog(
             "PASSED PENDING CONFIRMATION BLOCK"
         );
 
-    console.log(
+    debugLog(
             "PASSED TOMORROW BLOCK:",
             normalizedCommand
         );
 
-    console.log(
+    debugLog(
             "DELETE HANDLER REACHED"
         );
 
@@ -1741,7 +1775,7 @@ function handleAICommand(command) {
         return;
     }
 
-    console.log(
+    debugLog(
             "PASSED COMPLETE TASK BLOCK:",
             normalizedCommand
         );
@@ -1834,7 +1868,7 @@ if (
     return;
 }
 
-console.log(
+debugLog(
             "PASSED NAMED TASK BLOCK:",
             normalizedCommand
         );
@@ -1945,7 +1979,7 @@ if (
     return;
 }
 
-console.log(
+debugLog(
             "PASSED EDIT PREVIOUS TASK BLOCK:",
             normalizedCommand
         );
@@ -2011,7 +2045,7 @@ if (
     return;
 }
 
-console.log(
+debugLog(
             "PASSED TASK DELETE BLOCK:",
             normalizedCommand
         );
@@ -3520,7 +3554,7 @@ if (
 // AI FOLLOW-UP: CHANGE GOAL PROGRESS
 // ==========================================
 
-console.log(
+debugLog(
     "GOAL PROGRESS PRECHECK:",
     {
         command: originalCommand,
@@ -3536,7 +3570,7 @@ if (
     )
 ) {
 
-    console.log(
+    debugLog(
         "GOAL PROGRESS MATCHED DIRECTLY"
     );
 
@@ -3808,13 +3842,13 @@ if (!goal) {
 
     goal.progress = progress;
 
-    console.log(
+    debugLog(
             "GOAL PROGRESS AFTER UPDATE:",
             goal.title,
             goal.progress
         );
 
-    console.log(
+    debugLog(
             "GOAL PROGRESS UPDATED:",
             goal.title,
             goal.progress
@@ -7166,7 +7200,7 @@ function openFinanceModal() {
 function closeFinanceModal() {
 
     if (!financeModal) {
-        console.log(
+        debugLog(
             "Finance modal not found"
         );
         return;
@@ -7478,11 +7512,7 @@ if (financeForm) {
 // ==========================================
 
 let transactions =
-    JSON.parse(
-        localStorage.getItem(
-            "commandCenterTransactions"
-        )
-    ) || [];
+    safeParseList("commandCenterTransactions") || [];
 
 const financeTransactions =
     document.getElementById(
@@ -7684,14 +7714,11 @@ function renderFinanceTransactions() {
                     <div class="finance-transaction-info">
 
                         <strong>
-                            ${
-                                transaction.description ||
-                                transaction.category
-                            }
+                            ${escapeActivityText(transaction.description || transaction.category)}
                         </strong>
 
                         <span>
-                            ${transaction.category}
+                            ${escapeActivityText(transaction.category)}
                             ·
                             ${formattedDate}
                         </span>
@@ -8940,14 +8967,14 @@ function renderGlobalSearchResults(query) {
             <div class="global-search-result-content">
 
                 <strong>
-                    ${item.title}
+                    ${escapeActivityText(item.title)}
                 </strong>
 
                 ${
                     item.description
                         ? `
                             <p>
-                                ${item.description}
+                                ${escapeActivityText(item.description)}
                             </p>
                         `
                         : ""
@@ -8957,7 +8984,7 @@ function renderGlobalSearchResults(query) {
                     item.meta
                         ? `
                             <span>
-                                ${item.meta}
+                                ${escapeActivityText(item.meta)}
                             </span>
                         `
                         : ""
@@ -8973,7 +9000,7 @@ function renderGlobalSearchResults(query) {
 
                 event.preventDefault();
 
-                console.log(
+                debugLog(
                     "SEARCH RESULT CLICKED:",
                     item
                 );
@@ -9068,11 +9095,7 @@ function renderGlobalSearchResults(query) {
 // ==========================================
 
 let goals =
-    JSON.parse(
-        localStorage.getItem(
-            "commandCenterGoals"
-        )
-    ) || [];
+    safeParseList("commandCenterGoals") || [];
 
   // ==========================================
 // AI GOAL CREATION HELPER
@@ -9204,7 +9227,7 @@ function renderGoals() {
 
     goalsList.innerHTML = "";
 
-    console.log("RENDERING GOALS:", goals.map(goal => goal.title));
+    debugLog("RENDERING GOALS:", goals.map(goal => goal.title));
 
     if (goals.length === 0) {
 
@@ -9233,13 +9256,13 @@ function renderGoals() {
 
                 <span class="goal-category">
 
-                    ${goal.category}
+                    ${escapeActivityText(goal.category)}
 
                 </span>
 
                 <h4>
 
-                    ${goal.title}
+                    ${escapeActivityText(goal.title)}
 
                 </h4>
 
@@ -9285,7 +9308,7 @@ function renderGoals() {
                 ? `
                     <p class="goal-description">
 
-                        ${goal.description}
+                        ${escapeActivityText(goal.description)}
 
                     </p>
                 `
@@ -10790,11 +10813,7 @@ if (addPlannerEventBtn) {
 // PLANNER EVENTS STORAGE
 // ==========================================
 
-let plannerEvents = JSON.parse(
-    localStorage.getItem(
-        "commandCenterPlannerEvents"
-    )
-) || [];
+let plannerEvents = safeParseList("commandCenterPlannerEvents") || [];
 
 // ==========================================
 // PLANNER DATE STATE
@@ -11642,11 +11661,11 @@ function renderPlanner() {
 
                 <div class="planner-timeline-event-time">
 
-                    ${event.startTime}
+                    ${escapeActivityText(event.startTime)}
 
                     ${
                         event.endTime
-                            ? ` — ${event.endTime}`
+                            ? ` — ${escapeActivityText(event.endTime)}`
                             : ""
                     }
 
@@ -11664,7 +11683,7 @@ function renderPlanner() {
 
             <div class="planner-timeline-event-title">
 
-                ${event.title || "Untitled Event"}
+                ${escapeActivityText(event.title || "Untitled Event")}
 
             </div>
 
@@ -12396,7 +12415,7 @@ if (plannerEventForm) {
                 }
                 else {
 
-                    console.log(
+                    debugLog(
                         `${selectedPage} page coming soon`
                     );
 
@@ -12489,7 +12508,7 @@ function handleCommand() {
     // UNKNOWN COMMAND
     // ==========================================
 
-    console.log(
+    debugLog(
         "Command received:",
         command
     );
@@ -12526,7 +12545,7 @@ commandInput.addEventListener(
 // APP INITIALIZED
 // ==========================================
 
-console.log("⚡ AI Command Center initialized");
+debugLog("⚡ AI Command Center initialized");
 
 // ==========================================
 // TASK SYSTEM
@@ -12538,9 +12557,7 @@ const addTaskBtn = document.getElementById("addTaskBtn");
 
 // ---------- TASK DATA ----------
 
-let tasks = JSON.parse(
-    localStorage.getItem("commandCenterTasks")
-) || [];
+let tasks = safeParseList("commandCenterTasks") || [];
 
 tasks = tasks.map((task) => ({
     ...task,
@@ -12555,9 +12572,7 @@ saveTasks();
 // AI ACTION HISTORY
 // ==========================================
 
-let aiActionHistory = JSON.parse(
-    localStorage.getItem("commandCenterAIActionHistory")
-) || [];
+let aiActionHistory = safeParseList("commandCenterAIActionHistory") || [];
 
 
 // ---------- SAVE AI ACTION HISTORY ----------
@@ -12955,10 +12970,10 @@ function renderTasks() {
 
             <div class="task-details">
                 <div class="task-main">
-                    <strong>${task.title}</strong>
+                    <strong>${escapeActivityText(task.title)}</strong>
 
-                    <span class="task-priority ${task.priority}">
-                        ${task.priority}
+                    <span class="task-priority ${escapeActivityText(task.priority)}">
+                        ${escapeActivityText(task.priority)}
                     </span>
                 </div>
 
@@ -12970,7 +12985,7 @@ function renderTasks() {
 
                 ${task.time ? `
                     <span class="task-time">
-                        🕐 ${task.time}
+                        🕐 ${escapeActivityText(task.time)}
                     </span>
                 ` : ""}
 
@@ -13625,7 +13640,7 @@ async function saveReminder(){
         updateAnalytics();
 
 
-        console.log(
+        debugLog(
             "Task reminder saved:",
             task.title
         );
@@ -13680,7 +13695,7 @@ async function saveReminder(){
         updateDashboardStats();
 
 
-        console.log(
+        debugLog(
             "Note reminder saved:",
             note.title
         );
@@ -13698,7 +13713,7 @@ async function saveReminder(){
                     note.id === reminderTargetId
             );
 
-        console.log(
+        debugLog(
             "NOTE REMINDER SAVED:",
             savedNote
         );
@@ -14924,7 +14939,7 @@ if (addTaskBtn) {
 
     addTaskBtn.onclick = () => {
 
-        console.log(
+        debugLog(
             "ADD TASK BUTTON CLICKED"
         );
 
@@ -14969,7 +14984,7 @@ if (addTaskBtn) {
 
 taskList.addEventListener("click", (event) => {
 
-    console.log(
+    debugLog(
     "TASK LIST CLICK LISTENER FIRED"
     );
     
@@ -14993,7 +15008,7 @@ taskList.addEventListener("click", (event) => {
 
     if (button.classList.contains("task-check")) {
 
-        console.log(
+        debugLog(
             "CHECKBOX CLICKED:",
             button.dataset.id
         );
@@ -15002,7 +15017,7 @@ taskList.addEventListener("click", (event) => {
             (task) => task.id === taskId
         );
 
-        console.log(
+        debugLog(
             "FOUND TASK:",
             task
         );
@@ -15022,7 +15037,7 @@ taskList.addEventListener("click", (event) => {
             ? new Date().toISOString()
             : null;
 
-        console.log(
+        debugLog(
             "TASK AFTER UPDATE:",
             task
         );
@@ -15037,7 +15052,7 @@ taskList.addEventListener("click", (event) => {
 
         renderDashboardProductivity();
 
-        console.log(
+        debugLog(
             "ALL COMPLETED TASKS:",
             tasks.filter(
                 (task) => task.completed
@@ -15056,7 +15071,7 @@ taskList.addEventListener("click", (event) => {
             )
         ) {
 
-            console.log(
+            debugLog(
                 "DELETE BUTTON CLICKED:",
                 taskId
             );
@@ -15066,7 +15081,7 @@ taskList.addEventListener("click", (event) => {
                     (task) => task.id === taskId
                 );
 
-            console.log(
+            debugLog(
                 "DELETE TASK FOUND:",
                 task
             );
@@ -15144,9 +15159,7 @@ renderTasks();
 const notesGrid = document.getElementById("notesGrid");
 const addNoteBtn = document.getElementById("addNoteBtn");
 
-let notes = JSON.parse(
-    localStorage.getItem("commandCenterNotes")
-) || [];
+let notes = safeParseList("commandCenterNotes") || [];
 
 function saveNotes() {
     localStorage.setItem(
@@ -15235,14 +15248,14 @@ function renderNotes() {
             <!-- NOTE TITLE -->
 
             <h3>
-                ${note.title}
+                ${escapeActivityText(note.title)}
             </h3>
 
 
             <!-- NOTE CONTENT -->
 
             <p>
-                ${note.content}
+                ${escapeActivityText(note.content)}
             </p>
 
 
@@ -16558,7 +16571,7 @@ function checkReminders() {
         // Check if reminder is due
         if (now >= reminderTime) {
 
-            console.log(
+            debugLog(
                 "Task reminder is due:",
                 task.title
             );
@@ -16581,7 +16594,7 @@ function checkReminders() {
                         );
 
 
-                    console.log(
+                    debugLog(
                         "Task notification created:",
                         task.title
                     );
@@ -16612,7 +16625,7 @@ function checkReminders() {
             task.reminderTriggered = true;
 
 
-            console.log(
+            debugLog(
                 "Task reminder marked as triggered:",
                 task.title
             );
@@ -16658,7 +16671,7 @@ function checkReminders() {
         // Check if reminder is due
         if (now >= reminderTime) {
 
-            console.log(
+            debugLog(
                 "Note reminder is due:",
                 note.title
             );
@@ -16681,7 +16694,7 @@ function checkReminders() {
                         );
 
 
-                    console.log(
+                    debugLog(
                         "Note notification created:",
                         note.title
                     );
@@ -16712,7 +16725,7 @@ function checkReminders() {
             note.reminderTriggered = true;
 
 
-            console.log(
+            debugLog(
                 "Note reminder marked as triggered:",
                 note.title
             );
@@ -16894,7 +16907,7 @@ function getAnalyticsData() {
     };
 }
 
-console.log(
+debugLog(
     "Analytics Data:",
     getAnalyticsData()
 );
@@ -17531,7 +17544,7 @@ function renderDashboardProductivity() {
     );
 
 
-    console.log(
+    debugLog(
         "DASHBOARD PRODUCTIVITY:",
         counts
     );
@@ -17572,7 +17585,7 @@ document.addEventListener(
     }
 );
 
-console.log(
+debugLog(
     "PRODUCTIVITY TEST:",
     typeof renderDashboardProductivity,
     tasks.filter(
@@ -17874,7 +17887,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 return;
             }
 
-            console.log(
+            debugLog(
                 "AI COMMAND RECEIVED:",
                 command
             );
@@ -18113,7 +18126,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 isNamedGoalDescriptionCommand ||
                 isNamedGoalDeleteCommand;
 
-            console.log(
+            debugLog(
                 "AI ACTION CHECK:",
                 isActionCommand,
                 isNamedGoalProgressCommand
@@ -18131,7 +18144,7 @@ if (isActionCommand) {
             "Thinking...";
     }
 
-    console.log(
+    debugLog(
         "AI ACTION BRANCH ENTERED"
     );
 
@@ -18487,13 +18500,24 @@ if (dataConfirmProceed) {
 
             if (!pendingImportedData) return;
 
+            const entries = Object.entries(pendingImportedData)
+                .filter(([key]) => IMPORT_ALLOWED_KEYS.has(key))
+                .map(([key, value]) => [
+                    key,
+                    typeof value === "string" ? value : JSON.stringify(value)
+                ]);
+
+            if (entries.length === 0) {
+                alert("Backup file has no recognised Command Center data.");
+                closeDataConfirmModal();
+                return;
+            }
+
             localStorage.clear();
 
-            Object.entries(pendingImportedData).forEach(
-                ([key, value]) => {
-                    localStorage.setItem(key, value);
-                }
-            );
+            entries.forEach(([key, value]) => {
+                localStorage.setItem(key, value);
+            });
 
             closeDataConfirmModal();
 
@@ -18736,9 +18760,7 @@ function addDashboardActivity({
     entityId = ""
 }) {
     try {
-        const history = JSON.parse(
-            localStorage.getItem(ACTIVITY_STORAGE_KEY) || "[]"
-        );
+        const history = safeParseList(ACTIVITY_STORAGE_KEY);
 
         history.unshift({
             action,
@@ -18986,9 +19008,7 @@ renderDashboardActivity();
 // Save AI actions
 window.addAIActionHistory = function (entry) {
     try {
-        const history = JSON.parse(
-            localStorage.getItem(ACTIVITY_STORAGE_KEY) || "[]"
-        );
+        const history = safeParseList(ACTIVITY_STORAGE_KEY);
 
         history.unshift({
             ...entry,
@@ -19014,9 +19034,7 @@ function renderDashboardActivity() {
     let history = [];
 
     try {
-        history = JSON.parse(
-            localStorage.getItem(ACTIVITY_STORAGE_KEY) || "[]"
-        );
+        history = safeParseList(ACTIVITY_STORAGE_KEY);
     } catch (error) {
         console.error("Activity read error:", error);
     }
@@ -19077,9 +19095,7 @@ function updateDashboardMonthlyBalance() {
     let income = 0;
     let expenses = 0;
 
-    const transactions = JSON.parse(
-        localStorage.getItem("commandCenterTransactions") || "[]"
-    );
+    const transactions = safeParseList("commandCenterTransactions");
 
     transactions.forEach(t => {
         if (!t.date) return;
@@ -19108,3 +19124,23 @@ function updateDashboardMonthlyBalance() {
 }
 updateDashboardMonthlyBalance();
 
+
+
+
+// ==========================================
+// DELEGATED ACTIONS (replaces inline onclick
+// attributes so a strict Content-Security-Policy works)
+// ==========================================
+
+document.addEventListener("click", (event) => {
+    const el = event.target.closest("[data-action]");
+    if (!el) return;
+
+    const actions = {
+        closeReminderModal: () => closeReminderModal(),
+        saveReminder: () => saveReminder()
+    };
+
+    const run = actions[el.dataset.action];
+    if (run) run();
+});

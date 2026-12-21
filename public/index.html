@@ -2,9 +2,12 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
     <title>AI Command Center</title>
+    <link rel="icon" href="favicon.ico" sizes="any">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
 
     <!-- Google Font -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,6 +19,7 @@
 
     <!-- CSS -->
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="responsive.css">
 </head>
 
 <body>
@@ -3917,7 +3921,7 @@
             id="reminderModalClose"
             type="button"
             aria-label="Close reminder"
-            onclick="closeReminderModal()"
+            data-action="closeReminderModal"
         >
             ×
         </button>
@@ -3981,7 +3985,7 @@
                 class="secondary-button"
                 id="reminderCancel"
                 type="button"
-                onclick="closeReminderModal()"
+                data-action="closeReminderModal"
             >
                 Cancel
             </button>
@@ -3992,7 +3996,7 @@
                 class="primary-button"
                 id="reminderSave"
                 type="button"
-                onclick="saveReminder()"
+                data-action="saveReminder"
             >
                 Set Reminder
             </button>

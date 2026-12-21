@@ -1,0 +1,326 @@
+/* =========================================================
+   responsive.css  -  phone / tablet / desktop fixes
+   Loaded AFTER style.css, so it only adds fixes on top.
+   ========================================================= */
+
+/* ---------- 1. Global safety (all screens) ---------- */
+
+html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    overflow-x: hidden;            /* never allow sideways page scroll */
+}
+
+.app,
+.main-content,
+.page-content {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.main-content {
+    overflow-x: clip;              /* decorative glows can't widen the page */
+}
+
+img, svg, video, canvas {
+    max-width: 100%;
+}
+
+/* Long words / URLs wrap instead of pushing cards wider */
+.page-content :is(h1, h2, h3, h4, p, strong, li, label),
+.task-item, .note-card, .goal-card {
+    overflow-wrap: anywhere;
+}
+
+/* Grids: let columns shrink below their content size */
+.notes-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.stats-grid > *,
+.dashboard-grid > *,
+.notes-grid > * {
+    min-width: 0;
+}
+
+/* iPhone: use the real visible height (address bar) + notch safe areas */
+.sidebar {
+    height: 100vh;
+    height: 100dvh;
+}
+
+.app,
+.main-content {
+    min-height: 100vh;
+    min-height: 100dvh;
+}
+
+/* Fast taps (no 300ms delay / double-tap zoom on buttons) */
+button, a, .nav-item, .icon-button {
+    touch-action: manipulation;
+}
+
+
+/* ---------- 2. Tablet (<= 1100px) ---------- */
+
+@media (max-width: 1100px) {
+    .notes-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+
+/* ---------- 3. Phone + small tablet (<= 768px) ---------- */
+
+@media (max-width: 768px) {
+
+    .topbar {
+        gap: 8px;
+        padding-left: max(12px, env(safe-area-inset-left));
+        padding-right: max(12px, env(safe-area-inset-right));
+    }
+
+    .search-box {
+        min-width: 0;
+        width: auto;
+        flex: 1 1 0;
+    }
+
+    .search-box input {
+        min-width: 0;
+        width: 100%;
+    }
+
+    .topbar-actions {
+        flex-shrink: 0;
+        gap: 2px;
+    }
+
+    .page-content {
+        padding-left: max(16px, env(safe-area-inset-left));
+        padding-right: max(16px, env(safe-area-inset-right));
+        padding-bottom: max(45px, calc(env(safe-area-inset-bottom) + 24px));
+    }
+
+    /* iOS zooms the page when an input is focused and font < 16px */
+    input,
+    select,
+    textarea {
+        font-size: 16px !important;
+    }
+}
+
+
+/* ---------- 4. Phone (<= 600px) ---------- */
+
+@media (max-width: 600px) {
+
+    .notes-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* Tasks: title gets the full width, Edit/Delete go on their own row */
+    .task-item {
+        flex-wrap: wrap;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 14px;
+    }
+
+    .task-details {
+        flex: 1 1 0;
+        min-width: 0;
+        flex-wrap: wrap;
+        align-items: flex-start;
+    }
+
+    .task-actions {
+        flex: 1 1 100%;
+        margin-left: 0;
+        justify-content: flex-end;
+    }
+
+    /* Modals: never taller than the screen, scroll inside if needed */
+    .modal-overlay,
+    .reminder-modal-overlay,
+    .planner-modal-overlay,
+    .goal-modal-overlay,
+    .finance-modal-overlay,
+    .task-create-modal,
+    .note-create-modal {
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: 12px;
+    }
+
+    .modal-overlay > *,
+    .reminder-modal-overlay > *,
+    .planner-modal-overlay > *,
+    .goal-modal-overlay > *,
+    .finance-modal-overlay > *,
+    .task-create-modal > *,
+    .note-create-modal > * {
+        margin-top: auto;
+        margin-bottom: auto;
+        max-width: 100%;
+    }
+}
+
+
+/* ---------- 5. Very small phones (<= 400px, e.g. iPhone SE) ---------- */
+
+@media (max-width: 400px) {
+
+    .topbar {
+        padding-left: max(8px, env(safe-area-inset-left));
+        padding-right: max(8px, env(safe-area-inset-right));
+        gap: 6px;
+    }
+
+    .icon-button {
+        width: 34px;
+        height: 34px;
+    }
+
+    .search-box {
+        padding: 8px 10px;
+        gap: 6px;
+    }
+
+    .page-content {
+        padding-left: max(12px, env(safe-area-inset-left));
+        padding-right: max(12px, env(safe-area-inset-right));
+    }
+}
+
+
+/* ---------- 6. Touch screens: comfortable tap targets ---------- */
+
+@media (pointer: coarse) {
+    .icon-button,
+    .mobile-menu {
+        min-width: 40px;
+        min-height: 40px;
+    }
+
+    .nav-item {
+        min-height: 44px;
+    }
+}
+
+
+/* ---------- 7. Phone in landscape (short screens) ---------- */
+
+@media (max-height: 500px) and (orientation: landscape) {
+    .topbar {
+        height: 56px;
+    }
+
+    .page-content {
+        padding-top: 16px;
+    }
+}
+
+
+/* ---------- 8. Decorative glow must not stick out of the screen ---------- */
+/* (style.css forces .command-card to overflow:visible, so we move the glow instead) */
+
+@media (max-width: 1100px) {
+    .command-glow {
+        right: -10px;
+    }
+}
+
+
+/* ---------- 9. Pop-up windows (modals) must fit the visible screen ---------- */
+/* 100vh on iPhone/Android includes the hidden address bar, so use 100dvh
+   (the real visible height) and let the pop-up scroll inside itself. */
+
+@media (max-width: 768px) {
+    .modal,
+    .reminder-modal,
+    .task-create-card,
+    .task-delete-card,
+    .note-create-card,
+    .note-delete-card,
+    .note-detail-card,
+    .note-edit-card,
+    .planner-modal-content,
+    .planner-details-card,
+    .planner-delete-card,
+    .goal-modal-card,
+    .goal-delete-card,
+    .finance-modal-card,
+    .finance-delete-modal-card,
+    .ai-history-card {
+        max-height: calc(100vh - 24px);
+        max-height: calc(100dvh - 24px);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+    }
+}
+
+@media (max-width: 400px) {
+    .task-create-card,
+    .note-create-card,
+    .goal-modal-card,
+    .finance-modal-card,
+    .planner-modal-content,
+    .note-edit-card,
+    .modal {
+        padding: 18px;
+    }
+}
+
+
+
+/* ---------- 10. Safari / iPhone specific ---------- */
+
+html {
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    -webkit-font-smoothing: antialiased;
+}
+
+/* iOS Safari: date/time fields keep a normal height and left-aligned text */
+input[type="date"],
+input[type="time"],
+input[type="datetime-local"] {
+    -webkit-appearance: none;
+    appearance: none;
+    display: block;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 44px;
+}
+
+input[type="date"]::-webkit-date-and-time-value,
+input[type="time"]::-webkit-date-and-time-value,
+input[type="datetime-local"]::-webkit-date-and-time-value {
+    text-align: left;
+    min-height: 1.2em;
+}
+
+
+
+/* ---------- 11. Three-dots buttons follow the theme ---------- */
+/* Dark theme: white dots.  Light theme: black dots. */
+
+.profile-more,
+.more-button,
+.premium-activity-card .more-button,
+body.light-theme .profile-more,
+body.light-theme .more-button,
+body.light-theme .premium-activity-card .more-button,
+body[data-theme="light"] .premium-activity-card .more-button,
+[data-theme="light"] .premium-activity-card .more-button {
+    color: var(--text-primary);
+}
+
+.profile-more {
+    opacity: 1;
+}

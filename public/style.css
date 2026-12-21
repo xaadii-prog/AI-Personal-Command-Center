@@ -332,6 +332,7 @@ a {
 
     background: rgba(9, 9, 11, 0.75);
 
+    -webkit-backdrop-filter: blur(15px);
     backdrop-filter: blur(15px);
 
     position: sticky;
@@ -1304,6 +1305,7 @@ a {
 
     background: rgba(0, 0, 0, 0.7);
 
+    -webkit-backdrop-filter: blur(8px);
     backdrop-filter: blur(8px);
 
     opacity: 0;
@@ -2059,6 +2061,7 @@ body.light-theme .quick-option:hover {
     padding: 20px;
 
     background: rgba(0, 0, 0, 0.55);
+    -webkit-backdrop-filter: blur(10px);
     backdrop-filter: blur(10px);
 
     opacity: 0;
@@ -4652,6 +4655,8 @@ body.light-theme .global-search-results::-webkit-scrollbar-thumb {
     background:
         rgba(10, 10, 20, 0.55);
 
+    -webkit-backdrop-filter:
+        blur(8px);
     backdrop-filter:
         blur(8px);
 
@@ -5092,6 +5097,8 @@ body.light-theme .global-search-results::-webkit-scrollbar-thumb {
     background:
         rgba(10, 10, 20, 0.42);
 
+    -webkit-backdrop-filter:
+        blur(10px);
     backdrop-filter:
         blur(10px);
 
@@ -6292,6 +6299,8 @@ body.light-theme .global-search-results::-webkit-scrollbar-thumb {
     background:
         rgba(10, 10, 20, 0.45);
 
+    -webkit-backdrop-filter:
+        blur(10px);
     backdrop-filter:
         blur(10px);
 
@@ -6699,6 +6708,8 @@ body.light-theme .global-search-results::-webkit-scrollbar-thumb {
     inset: 0;
     background:
         rgba(10, 10, 20, 0.48);
+    -webkit-backdrop-filter:
+        blur(10px);
     backdrop-filter:
         blur(10px);
 }
@@ -6941,6 +6952,8 @@ body.light-theme .global-search-results::-webkit-scrollbar-thumb {
         inset 0 1px 0
         rgba(255, 255, 255, 0.05);
 
+    -webkit-backdrop-filter:
+        blur(10px);
     backdrop-filter:
         blur(10px);
 
@@ -6986,6 +6999,8 @@ body.light-theme .global-search-results::-webkit-scrollbar-thumb {
     background:
         rgba(255, 255, 255, 0.035);
 
+    -webkit-backdrop-filter:
+        blur(10px);
     backdrop-filter:
         blur(10px);
 
@@ -12469,6 +12484,8 @@ body:not(.dark) .finance-modal-card select option {
     background:
         rgba(10, 10, 20, 0.48);
 
+    -webkit-backdrop-filter:
+        blur(10px);
     backdrop-filter:
         blur(10px);
 
