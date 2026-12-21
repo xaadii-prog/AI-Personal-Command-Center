@@ -324,3 +324,107 @@ body[data-theme="light"] .premium-activity-card .more-button,
 .profile-more {
     opacity: 1;
 }
+
+
+
+/* ---------- 12. AI History button ---------- */
+
+.ai-chat-header-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+/* Dark theme (default) */
+.ai-history-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+
+    min-height: 32px;
+    padding: 0 14px;
+
+    border: 1px solid rgba(139, 92, 246, 0.35);
+    border-radius: 10px;
+
+    background: rgba(139, 92, 246, 0.12);
+    color: #c4b5fd;
+
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0.2px;
+
+    cursor: pointer;
+
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease,
+        box-shadow 0.2s ease,
+        transform 0.2s ease;
+}
+
+.ai-history-toggle-icon {
+    font-size: 14px;
+    line-height: 1;
+    color: #a78bfa;
+}
+
+.ai-history-toggle:hover {
+    background: rgba(139, 92, 246, 0.22);
+    border-color: rgba(139, 92, 246, 0.65);
+    color: #ede9fe;
+    box-shadow: 0 6px 20px rgba(139, 92, 246, 0.25);
+    transform: translateY(-1px);
+}
+
+.ai-history-toggle:active {
+    transform: translateY(0);
+    box-shadow: none;
+}
+
+.ai-history-toggle:focus-visible {
+    outline: 2px solid #a78bfa;
+    outline-offset: 2px;
+}
+
+/* Light theme */
+body.light-theme .ai-history-toggle,
+body[data-theme="light"] .ai-history-toggle,
+[data-theme="light"] .ai-history-toggle {
+    background: rgba(139, 92, 246, 0.10);
+    border-color: rgba(124, 58, 237, 0.35);
+    color: #5b21b6;
+}
+
+body.light-theme .ai-history-toggle-icon,
+body[data-theme="light"] .ai-history-toggle-icon,
+[data-theme="light"] .ai-history-toggle-icon {
+    color: #7c3aed;
+}
+
+body.light-theme .ai-history-toggle:hover,
+body[data-theme="light"] .ai-history-toggle:hover,
+[data-theme="light"] .ai-history-toggle:hover {
+    background: rgba(139, 92, 246, 0.18);
+    border-color: #7c3aed;
+    color: #4c1d95;
+    box-shadow: 0 6px 18px rgba(124, 58, 237, 0.18);
+}
+
+body.light-theme .ai-history-toggle:focus-visible,
+body[data-theme="light"] .ai-history-toggle:focus-visible,
+[data-theme="light"] .ai-history-toggle:focus-visible {
+    outline-color: #7c3aed;
+}
+
+/* Touch screens: bigger tap target */
+@media (pointer: coarse) {
+    .ai-history-toggle {
+        min-height: 40px;
+    }
+}
